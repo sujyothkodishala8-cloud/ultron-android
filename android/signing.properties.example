@@ -1,0 +1,6 @@
+# Copy this file to signing.properties and fill in your own release keystore.
+# signing.properties is git-ignored so passwords never reach GitHub.
+storeFile=C:/path/to/your-release.jks
+storePassword=change-me
+keyAlias=ultron
+keyPassword=change-me

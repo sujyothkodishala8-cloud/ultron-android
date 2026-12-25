@@ -1,0 +1,8 @@
+{
+  "appId": "com.sujyoth.ultron",
+  "appName": "ULTRON",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
