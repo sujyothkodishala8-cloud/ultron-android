@@ -1,49 +1,89 @@
-# ULTRON — Android app
+<div align="center">
 
-Native Android (APK) build of the **ULTRON OS v7.0** AI command centre:
-crimson/amber HUD, particle orb, Gemini AI chat (ready out of the box),
-agenda, tasks, weather, quick links and fully customisable shortcuts.
+  [<img src="www/icon.svg" width="128" height="128" alt="ULTRON icon">][web-link]
 
-- **Web version:** <https://sujyothkodishala8-cloud.github.io/ultron/>
-- **Web source:** <https://github.com/sujyothkodishala8-cloud/ultron>
-- **APK download:** see the [Releases](../../releases) page (`ultron-v1.1.apk`)
+  <h3>ULTRON for Android</h3>
 
-## What's inside
+  The crimson <strong>ULTRON OS v7.0</strong> AI command centre — particle orb, Gemini chat, agenda, tasks and weather — packaged as a native Android app.
+  <br>
+  <strong>[Download the latest APK][download-link]</strong>
+  <br>
+  <br>
+  [Open the web app][web-link]
+  &nbsp;·&nbsp;
+  [Report a bug][issue-link]
+  &nbsp;·&nbsp;
+  [Releases][releases-link]
 
-- `www/` — the dashboard itself (`index.html`, `app.js`, `styles.css`, `config.js`, `icon.svg`), copied straight from the ULTRON web repo.
-- `android/` — Capacitor 9 / Android Gradle project (package `com.sujyoth.ultron`, minSdk 26, target 35).
-- `scripts/sync-web.cjs` — copies `www/` into `android/app/src/main/assets/public` so Gradle always packages the latest dashboard.
+  [![Latest release][release-badge]][releases-link]
+  [![Android 8.0+][android-badge]][download-link]
+  <br>
+  [![Built with Capacitor][capacitor-badge]][capacitor-link]
+  [![Runs offline][offline-badge]][features-link]
+  [![No trackers][privacy-badge]][privacy-link]
 
-The app is fully **offline-capable**: all files are bundled in the APK, so the HUD, orb, tasks, agenda and local commands work with no connection. Chat uses the built-in shared Gemini key in `config.js` when online; weather uses Open-Meteo when online. The key is public by design (it ships in the web app too) — swap in your own in **Settings → 02 AI Core** or `config.js`.
+</div>
 
-## Install on a phone
+## Overview
 
-1. Download `ultron-v1.1.apk` from **Releases**.
-2. On the phone, allow "Install unknown apps" for the browser/file manager.
-3. Open the APK and install. First launch shows the same optional name/city setup as the web version (or **Skip for now**).
+**ULTRON for Android** is the native Android build of the [ULTRON OS v7.0 dashboard][web-link]. It wraps the complete web dashboard in a [Capacitor][capacitor-link] shell, so the crimson HUD, particle orb, tasks, agenda, weather and AI chat are bundled inside the APK and launch instantly — no browser tab required.
+
+The app is fully **offline-capable**: the interface, tasks, agenda and local commands work without a connection. Chat uses Google Gemini with the built-in shared key from `config.js` when online, and weather comes from Open-Meteo. Your data stays on the phone.
+
+## Features
+
+- **ULTRON HUD** — crimson/amber command centre with a glowing particle orb, segmented arc bands, tick rings and scanner sweep, laid out for phone screens (with safe-area padding for notches and gesture bars).
+- **AI chat** — ask anything in the command console; replies come from Google Gemini out of the box, or switch to your own key, an OpenAI-compatible endpoint or offline mode in Settings.
+- **First-run setup** — optional name and city prompt on first launch; everything stays generic until you fill it in.
+- **Daily planning** — priority queue with a 7-day completion sparkline, agenda blocks with Up Next countdown, and a focus timer with a chime.
+- **Live weather** — Open-Meteo briefing and top-bar pill, refreshed automatically.
+- **Quick links & launcher** — customizable shortcuts and website tiles, editable from Settings → Shortcuts & add-ons.
+- **Local-first by design** — settings, tasks, agenda and chat history live only in the app's local WebView storage.
+
+## Download and install
+
+1. Download **[`ultron-v1.1.apk`][download-link]** (or pick any version from [Releases][releases-link]).
+2. On your phone, allow **Install unknown apps** for the browser or file manager you are using.
+3. Open the downloaded APK and tap **Install**.
+4. On first launch, enter your name and city (or tap **Skip for now**).
+
+The APK is signed for release with the ULTRON key, so v1.1 installs straight over v1.0 and keeps your saved data.
+
+| Version | APK | Notes |
+| --- | --- | --- |
+| v1.1 | [ultron-v1.1.apk][download-link] | Bundles mobile safe-area fixes; `versionCode` 2 |
+| v1.0 | [Releases][releases-link] | First public build |
 
 ## Build it yourself
 
-Requirements: JDK 21, Android SDK (platform 36, build-tools 36; the app targets SDK 35) and the `ANDROID_HOME` / `ANDROID_SDK_ROOT` environment variables. Gradle is fetched by the wrapper (or cached).
+### Requirements
+
+- JDK 21 (required by the Android Gradle Plugin).
+- Android SDK with **platform 36** and **build-tools 36** installed, and `ANDROID_HOME` / `ANDROID_SDK_ROOT` set (or `android/local.properties` pointing to the SDK).
+- Node.js and npm (only for `scripts/sync-web.cjs`).
+- Gradle is fetched automatically by the wrapper.
+
+### Sync and build
 
 ```powershell
-# 1. refresh bundled web assets after editing www/
+# 1. copy www/ into the Android assets (run after editing anything in www/)
 node scripts/sync-web.cjs
 
-# 2. create a release keystore and android/signing.properties (see below)
-
-# 3. build the signed release APK
+# 2. build the signed release APK
 cd android
 .\gradlew.bat assembleRelease
-# output: android/app/build/outputs/apk/release/app-release.apk
 ```
+
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `dist/` with a versioned name such as `ultron-v1.1.apk` before attaching it to a GitHub Release.
+
+To bump the app version, edit `versionCode` and `versionName` in `android/app/build.gradle` first.
 
 ### Signing
 
-Release signing reads `android/signing.properties` (git-ignored):
+Release signing reads `android/signing.properties` (git-ignored, never commit it):
 
 ```properties
-storeFile=C:/path/to/your-release.jks
+storeFile=C:/Users/<you>/.android-keys/ultron-release.jks
 storePassword=...
 keyAlias=ultron
 keyPassword=...
@@ -56,16 +96,50 @@ keytool -genkeypair -v -keystore ultron-release.jks -storetype PKCS12 -alias ult
   -keyalg RSA -keysize 3072 -validity 10000
 ```
 
-Keep the keystore and its passwords safe — Android only accepts updates to the app signed with the same key.
+Keep the keystore and its passwords safe and backed up — Android only accepts updates signed with the same key. Verify a build with `apksigner verify --print-certs <apk>`.
 
-## Permissions / network
+## Project structure
 
-- `INTERNET` — Gemini chat, weather, fonts, city search.
-- `RECORD_AUDIO` is **not** requested by this build; the orb animation and text chat work without it.
-- No analytics, ads or tracking.
+| Path | Purpose |
+| --- | --- |
+| `www/` | The dashboard itself: `index.html`, `app.js`, `styles.css`, `config.js`, `icon.svg` (mirrors the [ULTRON web repo][web-repo-link]) |
+| `android/` | Capacitor 9 / Android Gradle project (`com.sujyoth.ultron`, minSdk 26, compileSdk 36) |
+| `android/app/src/main/java/com/sujyoth/ultron/MainActivity.java` | Native shell: background color, WebView settings, edge-to-edge opt-out |
+| `android/app/src/main/res/` | Launcher icon, adaptive icon, splash screens, theme |
+| `scripts/sync-web.cjs` | Copies `www/` into `android/app/src/main/assets/public` |
+| `dist/` | Built APKs (git-ignored; attached to GitHub Releases) |
+| `capacitor.config.json`, `package.json` | Capacitor app ID, name and npm scripts |
 
-## Privacy
+## Permissions and network
 
-- Settings, tasks, agenda and chat history are stored in the app's local WebView storage on the device.
-- Prompts go directly to Google Gemini (or the provider chosen in Settings) from the phone.
-- The built-in Gemini key in `config.js` is public (it is part of a static site/app). Rotate it at <https://aistudio.google.com/apikey> if it is ever abused.
+- `INTERNET` — Gemini chat, Open-Meteo weather, Google Fonts and city search.
+- No other Android permissions are requested. `RECORD_AUDIO` is not declared, so voice input stays off in this build; the orb animation and text chat work without it.
+- No analytics, ads, trackers or crash reporting.
+
+## Privacy and data
+
+- Settings, tasks, agenda, stats and chat history are stored in the app's local WebView storage on the device. Uninstalling the app or clearing its data removes them.
+- Chat prompts are sent directly from the phone to Google Gemini (or whichever provider you choose in Settings). Weather requests go to Open-Meteo.
+- The built-in Gemini key in `config.js` is shared and public by design (it ships in the web app too). For personal use, replace it in **Settings → 02 AI Core**, or rotate it at [Google AI Studio][aistudio-link].
+
+## Related projects
+
+- [ULTRON web app][web-link] — the installable web dashboard and source.
+- [ULTRON web repo][web-repo-link] — HTML, CSS and JavaScript source.
+- [J.A.R.V.I.S for Android][jarvis-android-link] — the cyan sibling app.
+
+[web-link]:              https://sujyothkodishala8-cloud.github.io/ultron/
+[web-repo-link]:         https://github.com/sujyothkodishala8-cloud/ultron
+[releases-link]:         https://github.com/sujyothkodishala8-cloud/ultron-android/releases
+[download-link]:         https://github.com/sujyothkodishala8-cloud/ultron-android/releases/download/v1.1/ultron-v1.1.apk
+[issue-link]:            https://github.com/sujyothkodishala8-cloud/ultron-android/issues
+[jarvis-android-link]:   https://github.com/sujyothkodishala8-cloud/jarvis-android
+[capacitor-link]:        https://capacitorjs.com/
+[aistudio-link]:         https://aistudio.google.com/apikey
+[features-link]:         #features
+[privacy-link]:          #privacy-and-data
+[release-badge]:         https://img.shields.io/badge/release-v1.1-dc2626
+[android-badge]:         https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white
+[capacitor-badge]:       https://img.shields.io/badge/Capacitor-9-119dff?logo=capacitor&logoColor=white
+[offline-badge]:         https://img.shields.io/badge/offline-ready-b91c1c
+[privacy-badge]:         https://img.shields.io/badge/trackers-none-7f1d1d
