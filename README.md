@@ -35,6 +35,8 @@ The app is fully **offline-capable**: the interface, tasks, agenda and local com
 - **ULTRON HUD** — crimson/amber command centre with a glowing particle orb, segmented arc bands, tick rings and scanner sweep, laid out for phone screens (with safe-area padding for notches and gesture bars).
 - **AI chat** — ask anything in the command console; replies come from Google Gemini out of the box, or switch to your own key, an OpenAI-compatible endpoint or offline mode in Settings.
 - **First-run setup** — optional name and city prompt on first launch; everything stays generic until you fill it in.
+- **Voice communication** — tap the orb to talk: speech is recognised with Android's own speech recogniser (with live partial text) and replies are spoken aloud through Android Text-To-Speech. The microphone is only used while you are talking.
+- **Native notifications** — agenda reminders, focus-timer completion, low-battery alerts and test alerts arrive in the Android notification shade; tapping one opens the app. Clear them from the Notifications panel and they clear from the shade too.
 - **Daily planning** — priority queue with a 7-day completion sparkline, agenda blocks with Up Next countdown, and a focus timer with a chime.
 - **Live weather** — Open-Meteo briefing and top-bar pill, refreshed automatically.
 - **Quick links & launcher** — customizable shortcuts and website tiles, editable from Settings → Shortcuts & add-ons.
@@ -42,16 +44,18 @@ The app is fully **offline-capable**: the interface, tasks, agenda and local com
 
 ## Download and install
 
-1. Download **[`ultron-v1.1.apk`][download-link]** (or pick any version from [Releases][releases-link]).
+1. Download **[`ultron-v1.2.apk`][download-link]** (or pick any version from [Releases][releases-link]).
 2. On your phone, allow **Install unknown apps** for the browser or file manager you are using.
 3. Open the downloaded APK and tap **Install**.
 4. On first launch, enter your name and city (or tap **Skip for now**).
+5. The first time you tap the orb (or the mic), Android asks for **Microphone** access — allow it to talk. On Android 13+, tap **Enable desktop alerts** in the Notifications panel and allow notifications to get system alerts.
 
-The APK is signed for release with the ULTRON key, so v1.1 installs straight over v1.0 and keeps your saved data.
+The APK is signed for release with the ULTRON key, so v1.2 installs straight over earlier versions and keeps your saved data.
 
 | Version | APK | Notes |
 | --- | --- | --- |
-| v1.1 | [ultron-v1.1.apk][download-link] | Bundles mobile safe-area fixes; `versionCode` 2 |
+| v1.2 | [ultron-v1.2.apk][download-link] | Native voice input and spoken replies, system notifications; `versionCode` 3 |
+| v1.1 | [ultron-v1.1.apk](https://github.com/sujyothkodishala8-cloud/ultron-android/releases/download/v1.1/ultron-v1.1.apk) | Bundles mobile safe-area fixes; `versionCode` 2 |
 | v1.0 | [Releases][releases-link] | First public build |
 
 ## Build it yourself
@@ -74,7 +78,7 @@ cd android
 .\gradlew.bat assembleRelease
 ```
 
-The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `dist/` with a versioned name such as `ultron-v1.1.apk` before attaching it to a GitHub Release.
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `dist/` with a versioned name such as `ultron-v1.2.apk` before attaching it to a GitHub Release.
 
 To bump the app version, edit `versionCode` and `versionName` in `android/app/build.gradle` first.
 
@@ -104,7 +108,9 @@ Keep the keystore and its passwords safe and backed up — Android only accepts 
 | --- | --- |
 | `www/` | The dashboard itself: `index.html`, `app.js`, `styles.css`, `config.js`, `icon.svg` (mirrors the [ULTRON web repo][web-repo-link]) |
 | `android/` | Capacitor 9 / Android Gradle project (`com.sujyoth.ultron`, minSdk 26, compileSdk 36) |
-| `android/app/src/main/java/com/sujyoth/ultron/MainActivity.java` | Native shell: background color, WebView settings, edge-to-edge opt-out |
+| `android/app/src/main/java/com/sujyoth/ultron/MainActivity.java` | Native shell: background color, WebView settings, edge-to-edge opt-out, bridge registration |
+| `android/app/src/main/java/com/sujyoth/ultron/NativeVoice.java` | `AndroidVoice` bridge: `SpeechRecognizer` voice input + `TextToSpeech` replies, microphone runtime permission |
+| `android/app/src/main/java/com/sujyoth/ultron/NativeNotify.java` | `AndroidNotify` bridge: notification channel, system alerts, Android 13+ notification permission |
 | `android/app/src/main/res/` | Launcher icon, adaptive icon, splash screens, theme |
 | `scripts/sync-web.cjs` | Copies `www/` into `android/app/src/main/assets/public` |
 | `dist/` | Built APKs (git-ignored; attached to GitHub Releases) |
@@ -113,7 +119,10 @@ Keep the keystore and its passwords safe and backed up — Android only accepts 
 ## Permissions and network
 
 - `INTERNET` — Gemini chat, Open-Meteo weather, Google Fonts and city search.
-- No other Android permissions are requested. `RECORD_AUDIO` is not declared, so voice input stays off in this build; the orb animation and text chat work without it.
+- `RECORD_AUDIO` — requested the first time you start voice input; used only while the microphone is listening. Typing in the console is always available and never needs it.
+- `POST_NOTIFICATIONS` — requested on Android 13+ when you enable desktop alerts; powers agenda, focus-timer and battery notifications. In-app notifications work without it.
+- `queries` — lets the app discover the device's speech-recognition service and Text-To-Speech engines on Android 11+.
+- Voice output uses the Text-To-Speech engine installed on your phone. Speech recognition is provided by the device's recognition service (for example Google's); if none is installed the app says so and text chat keeps working.
 - No analytics, ads, trackers or crash reporting.
 
 ## Privacy and data
@@ -131,14 +140,14 @@ Keep the keystore and its passwords safe and backed up — Android only accepts 
 [web-link]:              https://sujyothkodishala8-cloud.github.io/ultron/
 [web-repo-link]:         https://github.com/sujyothkodishala8-cloud/ultron
 [releases-link]:         https://github.com/sujyothkodishala8-cloud/ultron-android/releases
-[download-link]:         https://github.com/sujyothkodishala8-cloud/ultron-android/releases/download/v1.1/ultron-v1.1.apk
+[download-link]:         https://github.com/sujyothkodishala8-cloud/ultron-android/releases/download/v1.2/ultron-v1.2.apk
 [issue-link]:            https://github.com/sujyothkodishala8-cloud/ultron-android/issues
 [jarvis-android-link]:   https://github.com/sujyothkodishala8-cloud/jarvis-android
 [capacitor-link]:        https://capacitorjs.com/
 [aistudio-link]:         https://aistudio.google.com/apikey
 [features-link]:         #features
 [privacy-link]:          #privacy-and-data
-[release-badge]:         https://img.shields.io/badge/release-v1.1-dc2626
+[release-badge]:         https://img.shields.io/badge/release-v1.2-dc2626
 [android-badge]:         https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white
 [capacitor-badge]:       https://img.shields.io/badge/Capacitor-9-119dff?logo=capacitor&logoColor=white
 [offline-badge]:         https://img.shields.io/badge/offline-ready-b91c1c
